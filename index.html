@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Online Shopping Cart System</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; }
+    .output { white-space: pre-wrap; border: 1px solid #ccc; padding: 10px; margin-top: 20px; }
+  </style>
+</head>
+<body>
+  <h2>🛍️ Shopping Cart Simulation</h2>
+  <div class="output" id="result"></div>
+
+  <script>
+    const cart = [
+      { name: "Shoes", price: 1200, quantity: 2 },
+      { name: "T-shirt", price: 800, quantity: 1 },
+      { name: "Watch", price: 2500, quantity: 1 }
+    ];
+
+    const couponCodes = ["SAVE10", "INVALID", "FESTIVE20"];
+    const validCoupons = {
+      "SAVE10": 0.10,
+      "FESTIVE20": 0.20
+    };
+
+    let output = '';
+    let total = 0;
+    let creditLimit = 5000;
+
+    // 1. for loop to list items
+    output += "🧾 Cart Items:\n";
+    for (let i = 0; i < cart.length; i++) {
+      output += `- ${cart[i].name}: ₹${cart[i].price} x ${cart[i].quantity}\n`;
+      total += cart[i].price * cart[i].quantity;
+    }
+
+    // 2. while loop to reduce stock
+    let stock = 5;
+    output += "\n📦 Reducing stock:\n";
+    while (stock > 0) {
+      output += `Stock left: ${stock}\n`;
+      stock--;
+    }
+
+    // 3. do...while loop to ensure bill is generated
+    let billGenerated = false;
+    do {
+      output += `\n🧾 Bill Generated: ₹${total}\n`;
+      billGenerated = true;
+    } while (!billGenerated);
+
+    // 4. for...in loop to show item properties
+    output += "\n📋 Item Details:\n";
+    cart.forEach(item => {
+      for (let key in item) {
+        output += `- ${key}: ${item[key]}\n`;
+      }
+      output += "\n";
+    });
+
+    // 5. for...of loop to apply coupons
+    output += "🎟️ Applying Coupons:\n";
+    for (let code of couponCodes) {
+      // 6. continue for invalid coupons
+      if (!validCoupons.hasOwnProperty(code)) {
+        output += `- ${code}: ❌ Invalid coupon. Skipped.\n`;
+        continue;
+      }
+      const discount = total * validCoupons[code];
+      total -= discount;
+      output += `- ${code}: ✅ Applied. Discount ₹${discount.toFixed(2)}\n`;
+
+      // 7. break if total exceeds credit limit
+      if (total > creditLimit) {
+        output += `⚠️ Total ₹${total.toFixed(2)} exceeds credit limit ₹${creditLimit}. Stopping checkout.\n`;
+        break;
+      }
+    }
+
+    output += `\n💳 Final Bill Amount: ₹${total.toFixed(2)}`;
+    document.getElementById('result').innerText = output;
+  </script>
+</body>
+</html>
